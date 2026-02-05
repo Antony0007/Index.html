@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Birthday Surprise for Tutti</title>
+    
+    <link rel="stylesheet" href="https://unpkg.com/splitting/dist/splitting.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://unpkg.com/splitting/dist/splitting.min.js"></script>
+
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        :root { 
+            --text-primary: #1e293b; 
+            --cherry-red: #D2122E;
+            --white-cream: #FFFFFF;
+        }
+        
+        body {
+            --lightness: 95; --flame: 0;
+            display: flex; overflow: hidden; align-items: center; justify-content: center;
+            min-height: 100vh; margin: 0;
+            background: hsl(0, 0%, calc(var(--lightness, 95) * 1%));
+            font-family: 'Arial Rounded MT Bold', sans-serif;
+            transition: background 0.8s ease;
+        }
+
+        .container {
+            position: relative; width: 100vw; height: 100vh;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+
+        .night-element { position: fixed; opacity: 0; z-index: 1; pointer-events: none; }
+        .star { color: #ffd700; font-size: 24px; filter: drop-shadow(0 0 10px gold); }
+
+        .birthday-button { position: relative; z-index: 10; }
+        .birthday-button__button {
+            width: 240px; height: 100px; border: 0;
+            background: var(--white-cream); border-radius: 25px; cursor: pointer;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            border: 2.5px solid var(--cherry-red);
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .birthday-button__text {
+            position: absolute; width: 100%; text-align: center;
+            font-size: 1.8rem; font-weight: 900; color: var(--text-primary);
+            pointer-events: none; z-index: 15; transition: color 0.5s ease;
+        }
+        
+        .birthday-mode { 
+            width: 95vw; left: 50%; transform: translate(-50%, -50%); 
+            font-size: clamp(2rem, 10vw, 3.2rem); line-height: 1.1; 
+        }
+
+        .tutti-line { margin-top: 15px; transition: color 0.5s ease; }
+        .char { text-shadow: 2px 2px 0px #fff; }
+
+        .birthday-button__cake {
+            position: absolute; bottom: 0; left: 50%;
+            transform: translate(-50%, 0); width: 320px; display: none;
+            filter: drop-shadow(0 15px 25px rgba(0,0,0,0.15));
+        }
+
+        .cake-tier { fill: var(--white-cream); stroke: #e0e0e0; stroke-width: 0.5; }
+        .cake-base-fill { fill: var(--cherry-red); }
+        .frosting-drip { fill: var(--cherry-red); }
+        
+        .cake-eye { fill: #111; }
+        .eye-sparkle { fill: #fff; opacity: 1; }
+
+        .candle-unit { transform-origin: center bottom; }
+        .candle__flame { 
+            opacity: var(--flame, 0); 
+            filter: drop-shadow(0 0 8px orange) drop-shadow(0 0 15px red);
+            transform-origin: center bottom;
+        }
+
+        #finalMessage {
+            position: fixed; width: 85vw; top: 45%; left: 50%;
+            transform: translate(-50%, -50%); text-align: center;
+            font-size: 1.5rem; color: #1e293b; font-weight: bold;
+            opacity: 0; z-index: 20; background: var(--white-cream);
+            padding: 35px; border-radius: 35px; border: 6px solid var(--cherry-red);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2); pointer-events: none;
+        }
+
+        /* NEW DECORATIONS STYLING */
+        .decoration { position: fixed; font-size: 45px; opacity: 0; z-index: 25; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="night-element star" style="top: 15%; left: 15%;">✨</div>
+    <div class="night-element star" style="top: 10%; right: 20%;">⭐</div>
+    <div class="night-element star" style="bottom: 20%; left: 10%;">✨</div>
+
+    <div class="birthday-button">
+        <button id="mainBtn" class="birthday-button__button">
+            <svg class="birthday-button__cake" viewBox="0 0 100 85">
+                <defs>
+                    <g id="cherry-candle-raw">
+                        <rect x="48.5" y="35" width="3" height="15" fill="#f8f8f8" rx="1"/>
+                        <rect x="48.5" y="38" width="3" height="3" fill="var(--cherry-red)" />
+                        <g class="candle__flame">
+                            <path class="flame-core" fill="#FFD700" d="M50 25c1.5 3 2 6 0 9s-3-2-2-5 1-8 2-9z"></path>
+                            <path class="flame-outer" fill="#FF4500" opacity="0.6" d="M50 23c2 4 3 8 0 11s-4-3-3-7 1-10 3-11z"></path>
+                        </g>
+                    </g>
+                </defs>
+                
+                <rect class="cake-tier" x="15" y="50" width="70" height="30" rx="2" />
+                <rect class="cake-base-fill" x="15" y="76" width="70" height="4" rx="2" />
+                
+                <g class="candle-unit" id="c1" transform="translate(-18, 0)"><use xlink:href="#cherry-candle-raw" /></g>
+                <g class="candle-unit" id="c2" transform="translate(0, 0)"><use xlink:href="#cherry-candle-raw" /></g>
+                <g class="candle-unit" id="c3" transform="translate(18, 0)"><use xlink:href="#cherry-candle-raw" /></g>
+
+                <path class="frosting-drip" d="M15 50 h70 v10 q-5 8 -10 0 t-10 0 t-10 0 t-10 0 t-10 0 t-10 0 t-10 0 v-10 Z" />
+
+                <g class="cake-live-face">
+                    <g class="eye-group-l"><circle class="cake-eye" cx="38" cy="68" r="4.5" /><circle class="eye-sparkle" cx="39.5" cy="66" r="1.5" /></g>
+                    <g class="eye-group-r"><circle class="cake-eye" cx="62" cy="68" r="4.5" /><circle class="eye-sparkle" cx="63.5" cy="66" r="1.5" /></g>
+                    <path id="mouth" d="M44 74 Q 50 74 56 74" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round" />
+                </g>
+            </svg>
+            <span id="btnText" class="birthday-button__text">Click Here 🎁</span>
+        </button>
+    </div>
+</div>
+
+<div id="finalMessage">
+    Wishing you a day filled with love, laughter, and endless happiness! You deserve the best, Tutti! 🫂❤️
+</div>
+
+<div class="decoration" style="top: 15%; left: 8%;">🎈</div>
+<div class="decoration" style="top: 10%; right: 12%;">🎉</div>
+<div class="decoration" style="bottom: 15%; left: 10%;">🥳</div>
+<div class="decoration" style="bottom: 12%; right: 8%;">🎁</div>
+<div class="decoration" style="top: 40%; left: 5%;">❤️</div>
+<div class="decoration" style="top: 45%; right: 5%;">✨</div>
+<div class="decoration" style="top: 25%; left: 45%;">👒</div>
+
+<script>
+const BTN_WRAP = document.getElementById('mainBtn');
+const TEXT_HOLDER = document.getElementById('btnText');
+const MESSAGE = document.getElementById('finalMessage');
+const NIGHT_ELEMENTS = document.querySelectorAll('.night-element');
+const DECOS = document.querySelectorAll('.decoration');
+const { gsap, gsap: { to, timeline } } = window;
+
+const SOUNDS = {
+  CHEER: new Audio('https://s3-us-west-2.amazonaws.com/s.cdpn.io/605876/cheer.mp3'),
+  MATCH: new Audio('https://s3-us-west-2.amazonaws.com/s.cdpn.io/605876/match-strike-trimmed.mp3'),
+  TUNE: new Audio('https://s3-us-west-2.amazonaws.com/s.cdpn.io/605876/happy-birthday-trimmed.mp3'),
+  BLOW: new Audio('https://s3-us-west-2.amazonaws.com/s.cdpn.io/605876/blow-out.mp3'),
+  POP: new Audio('https://s3-us-west-2.amazonaws.com/s.cdpn.io/605876/pop-trimmed.mp3')
+};
+
+function flicker() {
+    gsap.to('.candle__flame', { scaleY: () => 0.9 + Math.random() * 0.2, scaleX: () => 0.95 + Math.random() * 0.1, skewX: () => -2 + Math.random() * 4, duration: 0.1, onComplete: flicker });
+}
+flicker();
+
+function blink() {
+  gsap.to('.eye-group-l, .eye-group-r', { scaleY: 0.1, duration: 0.1, repeat: 1, yoyo: true, transformOrigin: "center", delay: 2.5 + Math.random() * 2, onComplete: blink });
+}
+blink();
+
+const MASTER_TL = timeline({
+  paused: true,
+  onStart: () => { 
+    TEXT_HOLDER.classList.add('birthday-mode');
+    TEXT_HOLDER.innerHTML = '<div>Happy Birthday</div><div class="tutti-line">Tutti!</div>';
+    Splitting(); 
+  }
+});
+
+MASTER_TL
+.set('.birthday-button__cake', { display: 'block' })
+.set('.candle-unit', { y: 15, opacity: 0 })
+.to(BTN_WRAP, { scale: 1.1, duration: 0.5 })
+.to(TEXT_HOLDER, { top: "-180px", duration: 1.2, ease: "back.out(1.2)" }, 0)
+.to('.char', { y: (i) => i % 2 ? -8 : 8, duration: 0.8, stagger: { each: 0.05, repeat: -1, yoyo: true } }, 0.5)
+.to('#mouth', { attr: { d: "M42 74 Q 50 81 58 74" }, duration: 0.5 })
+
+.to('#c1', { y: 0, opacity: 1, duration: 0.6, ease: "back.out(1.7)", onStart: () => SOUNDS.POP.play() })
+.to('#c2', { y: 0, opacity: 1, duration: 0.6, ease: "back.out(1.7)", onStart: () => SOUNDS.POP.play() }, "-=0.3")
+.to('#c3', { y: 0, opacity: 1, duration: 0.6, ease: "back.out(1.7)", onStart: () => SOUNDS.POP.play() }, "-=0.3")
+
+.addPause('>', () => { 
+    SOUNDS.MATCH.play(); 
+    SOUNDS.MATCH.onended = () => MASTER_TL.play(); 
+})
+.to('body', { '--lightness': 10, duration: 0.8 })
+.to(TEXT_HOLDER, { color: "white", duration: 0.5 }, "<")
+.to('.tutti-line', { color: "#D2122E", duration: 0.5 }, "<")
+.to('body', { '--flame': 1, duration: 0.3 }, "<")
+.to(NIGHT_ELEMENTS, { opacity: 1, stagger: 0.1, duration: 0.8 }, "<")
+.addPause('>', () => { 
+    SOUNDS.TUNE.play(); 
+    SOUNDS.TUNE.onended = () => MASTER_TL.play(); 
+})
+.to('body', { onStart: () => SOUNDS.BLOW.play(), '--lightness': 95, '--flame': 0, duration: 0.6 })
+.to('.birthday-button', { opacity: 0, scale: 0.8, duration: 0.8 })
+.to(MESSAGE, { opacity: 1, y: "-=20", duration: 1.2, ease: "power2.out" })
+.to(DECOS, { 
+    opacity: 1, 
+    y: (i) => i % 2 ? "-=40" : "-=20", 
+    duration: 2, 
+    stagger: 0.1, 
+    repeat: -1, 
+    yoyo: true,
+    ease: "sine.inOut" 
+}, "-=0.5");
+
+BTN_WRAP.addEventListener('click', () => {
+  SOUNDS.CHEER.play();
+  BTN_WRAP.setAttribute('disabled', true);
+  MASTER_TL.restart();
+});
+</script>
+
+</body>
+</html>
